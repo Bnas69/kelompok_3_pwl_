@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Static Human Resource Analytics dashboard untuk Netlify.">
+    <title>Human Resource Analytics | Kelompok 3</title>
+    <link rel="stylesheet" href="/assets/dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+    <script type="module" src="/assets/static-dashboard.js"></script>
+</head>
+<body>
+    <main class="page-shell">
+        <div class="static-banner">
+            Versi Static Netlify: demo frontend berbasis CSV lokal. Scheduler Laravel, MySQL, dan sync otomatis hanya berjalan pada versi Laravel/server.
+        </div>
+        <section class="hero-card">
+            <div class="hero-content">
+                <p class="eyebrow">Universitas Dian Nusantara - Pemrograman Web Lanjut</p>
+                <h1>Dashboard Attrition Karyawan</h1>
+                <p class="hero-description">
+                    Demo static untuk membaca CSV karyawan, menghitung ringkasan risiko attrition,
+                    dan menampilkan visualisasi. Versi production Laravel membaca data dari MySQL dan mendukung sync otomatis.
+                </p>
+                <div class="member-list">
+                    <span>Kelompok 3 - Human Resource Analytics</span>
+                    <strong>Septian Dwi Saputra - 411232056</strong>
+                    <strong>Tiara Adisa Marcianda - 411232040</strong>
+                    <strong>Izatul Janah - 411232019</strong>
+                </div>
+            </div>
+            <div class="hero-panel">
+                <span class="panel-label">Static Demo</span>
+                <strong>15.000 Baris Karyawan</strong>
+                <small>Risk: 0 Low, 1 Medium, 2 High</small>
+            </div>
+        </section>
+
+        <section class="toolbar-card">
+            <div>
+                <label for="searchInput">Cari Karyawan</label>
+                <input id="searchInput" type="search" placeholder="EMP-00001 / role / gender">
+            </div>
+            <div>
+                <label for="roleFilter">Filter Job Role</label>
+                <select id="roleFilter">
+                    <option value="all">Semua Job Role</option>
+                </select>
+            </div>
+            <div>
+                <label for="riskFilter">Filter Risiko</label>
+                <select id="riskFilter">
+                    <option value="all">Semua Risiko</option>
+                    <option value="0">Low Risk</option>
+                    <option value="1">Medium Risk</option>
+                    <option value="2">High Risk</option>
+                </select>
+            </div>
+            <div>
+                <label for="pageSize">Data per Halaman</label>
+                <select id="pageSize">
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                    <option value="250">250</option>
+                </select>
+            </div>
+            <button id="resetFilter" type="button">Reset Filter</button>
+        </section>
+
+        <section class="kpi-grid" id="kpiGrid" aria-label="KPI Human Resource Analytics"></section>
+
+        <section class="content-grid two-columns">
+            <article class="chart-card">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">Distribusi Risiko</p>
+                        <h2>Komposisi Attrition Risk</h2>
+                    </div>
+                </div>
+                <canvas id="riskChart" height="240"></canvas>
+            </article>
+
+            <article class="chart-card">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">Job Role</p>
+                        <h2>Risk Level per Job Role</h2>
+                    </div>
+                </div>
+                <canvas id="roleChart" height="240"></canvas>
+                <div class="role-summary" id="roleSummary"></div>
+            </article>
+        </section>
+
+        <section class="content-grid two-columns">
+            <article class="chart-card">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">Workload Metrics</p>
+                        <h2>Jam Kerja Rata-rata per Risiko</h2>
+                    </div>
+                </div>
+                <canvas id="hoursChart" height="240"></canvas>
+            </article>
+
+            <article class="chart-card">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">Engagement & Wellbeing</p>
+                        <h2>Kepuasan Kerja dan Work-Life Balance</h2>
+                    </div>
+                </div>
+                <canvas id="satisfactionChart" height="240"></canvas>
+                <div class="mini-summary" id="wellbeingSummary"></div>
+            </article>
+        </section>
+
+        <section class="content-grid two-columns">
+            <article class="chart-card">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">Demographic Profile</p>
+                        <h2>Risiko Berdasarkan Kelompok Usia</h2>
+                    </div>
+                </div>
+                <canvas id="ageChart" height="240"></canvas>
+            </article>
+
+            <article class="chart-card insight-card">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">Business Insight</p>
+                        <h2>Rekomendasi HR</h2>
+                    </div>
+                </div>
+                <div id="insightList"></div>
+            </article>
+        </section>
+
+        <section class="table-card">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Data CSV</p>
+                    <h2>Daftar Semua Karyawan</h2>
+                </div>
+                <span class="table-note" id="tableInfo">Memuat data...</span>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Employee ID</th>
+                            <th>Job Role</th>
+                            <th>Gender</th>
+                            <th>Age</th>
+                            <th>Income</th>
+                            <th>Job Satisfaction</th>
+                            <th>WLB</th>
+                            <th>Hours</th>
+                            <th>Projects</th>
+                            <th>Risk</th>
+                        </tr>
+                    </thead>
+                    <tbody id="employeeTable"></tbody>
+                </table>
+            </div>
+            <div class="pagination-bar">
+                <button id="prevPage" type="button">Sebelumnya</button>
+                <span id="pageInfo">Halaman 1</span>
+                <button id="nextPage" type="button">Berikutnya</button>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
